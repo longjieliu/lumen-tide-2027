@@ -175,9 +175,25 @@ body[data-state=bloom] #title{width:min(61vw,36vh)}
 @media(max-height:500px){
  #capture{width:40px;height:40px}
 }
+
+body[data-ready=yes] #dock button{min-width:min(17.3vw,106px);gap:min(1.3vw,7px)}
+#dock button[data-mode=duo] svg{color:#ffb9be}
+body[data-state=duo] #status{top:65.5%}
+@media(max-width:480px){
+ body[data-ready=yes] #dock button{height:49px;flex-direction:column;gap:3px;font-size:12px;letter-spacing:.1em;border-radius:33px;min-width:17vw}
+ body[data-ready=yes] #dock svg{width:20px;height:20px}
+ body[data-ready=yes] #dock{padding:4px}
+}
+@media(max-height:600px) and (max-width:480px){
+ body[data-ready=yes] #dock button{height:43px;font-size:11.5px;gap:2px}
+ body[data-ready=yes] #dock svg{width:18px;height:18px}
+}
+@media(min-aspect-ratio:6/7){body[data-state=duo] #status{top:60%}}
+@media(orientation:landscape) and (max-height:480px){body[data-state=duo] #status{left:24%;top:69%}}
+
 </style>
 </head>
-<body data-state="cover" data-release="starlight">
+<body data-state="cover" data-release="moonlight">
 <img class="share-art" src="./gift.jpg" width="540" height="540" alt="" aria-hidden="true">
 <svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="spark" viewBox="0 0 24 24"><path d="M11 2C10 9 9 11 2 12c7 1 8 3 9 10 1-7 3-9 9-10-6-1-8-3-9-10Z"/><path d="M20 2v5m-2.5-2.5h5M4 17v4m-2-2h4"/></symbol>
@@ -188,6 +204,7 @@ body[data-state=bloom] #title{width:min(61vw,36vh)}
   <symbol id="fire" viewBox="0 0 24 24"><path d="M8.5 14.5S6 10 2 13m9-3S10.5 5.5 6 6m7.5 3S15 6 18 7m-2 5s4-1 5 3M12 13c2 2 1 5 0 8M9 17l-2.5 3M12 4V2m7 1 .5-.5M4 16l-1 1m15-1v4m-2-2h4"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="back" viewBox="0 0 24 24"><path d="M5.5 9a8 8 0 1 1 .6 8M5.3 4v5.3h5.3"/></symbol>
+  <symbol id="duo" viewBox="0 0 24 24"><path d="M10 20C7 17 1.5 14.3 1.5 9.5A4.7 4.7 0 0 1 10 6.7a4.7 4.7 0 0 1 8.5 2.8C18.5 14 13 17.5 10 20Z"/><path d="M13 9.3C10 3.7 18 .2 19 5c3.8-2.1 7 4.3-.6 7.4"/></symbol>
   <symbol id="flower" viewBox="0 0 24 24"><path d="M12 19C2 12 11 3 12 2c1 1 10 10 0 17ZM12 19C11 10 7 9 2 8c-.1 7 2 11 10 11ZM12 19c1-9 5-10 10-11 .1 7-2 11-10 11Zm-5 3h10"/></symbol>
   <symbol id="camera" viewBox="0 0 24 24"><path d="M3.7 6.5H7L8.8 4h6.4L17 6.5h3.3c1 0 1.7.8 1.7 1.8v10c0 1-.7 1.7-1.7 1.7H3.7c-1 0-1.7-.7-1.7-1.7v-10c0-1 .7-1.8 1.7-1.8Z"/><circle cx="12" cy="13" r="4.2"/><path d="M18.7 9.3h.2"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -243,6 +260,7 @@ body[data-state=bloom] #title{width:min(61vw,36vh)}
     <nav id="dock" class="glass" aria-label="玩法" hidden>
       <button data-mode="heart"><svg><use href="#pulse"/></svg>心动</button>
       <button data-mode="album"><svg><use href="#pic"/></svg>相册</button>
+      <button data-mode="duo" hidden><svg><use href="#duo"/></svg>我们</button>
       <button data-mode="bloom" hidden><svg><use href="#flower"/></svg>花海</button>
       <button data-mode="sky"><svg><use href="#fire"/></svg>烟花</button>
     </nav>
@@ -298,7 +316,7 @@ async function decode(){
     user=JSON.parse(new TextDecoder().decode(bytes));
     const ink=new Image();ink.src='data:image/webp;base64,'+user.ink;ink.alt=user.nick+'，元旦快乐';
     const h=title.firstElementChild;h.textContent='';h.append(ink);unlocked=true;
-    dock.querySelector('[data-mode=bloom]').hidden=false;root.dataset.ready='yes'; loadAlbum();
+    dock.querySelector('[data-mode=bloom]').hidden=false;duoChoice.hidden=false;root.dataset.ready='yes';getDuo();loadAlbum();
   }catch(e){generic(e.message==='insecure'?'请用系统浏览器打开':'请打开完整分享链接')}
 }
 function generic(note='请打开完整分享链接'){
@@ -738,9 +756,9 @@ function ring(dt,t){
 }
 function mode(s,initial=false){
  firstTrip=0;down=null;finger.goal=0;
- if(!unlocked&&(s==='bloom'||s==='album'))return;
+ if(!unlocked&&(s==='bloom'||s==='duo'||s==='album'))return;
   if(s!==state){rockets=[];embers=[];flashes=[];salute=0;leap=-99}
-  $('capture').hidden=!(unlocked&&['heart','sky','bloom'].includes(s));
+  $('capture').hidden=!(unlocked&&['heart','sky','bloom','duo'].includes(s));
  state=s;root.dataset.state=s;if(s==='cover')$('envelope').classList.remove('opening');
  enter.hidden=s!=='cover';dock.hidden=s==='cover';album.hidden=s!=='album';
  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s)));
@@ -753,7 +771,9 @@ function mode(s,initial=false){
     if(initial){
        celebration();firstTrip=clock+(reduce?3.2:4.15);
     }else tip('轻点变换 · 拖动星光',3.5);
- }else if(s==='bloom'){
+ }else if(s==='duo'){
+    openDuo(initial);
+  }else if(s==='bloom'){
     if(!photos.length)loadAlbum();
     enterGarden();
   }else if(s==='sky'){
@@ -849,6 +869,7 @@ function release(e){
  trace(d.mx,d.my,17);
  if(state==='cover')begin();
  else if(state==='heart')changeShape();
+ else if(state==='duo')kiss();
  else if(state==='sky'&&!d.held)rocket(d.mx,d.my,'',undefined,undefined,true);
 }
 sky.addEventListener('pointerup',release);
@@ -990,7 +1011,8 @@ document.addEventListener('keydown',e=>{
  if(state==='cover')begin();
  else if(state==='heart')changeShape();
  else if(state==='album'&&photos.length)openPhoto(focusIndex);
- else if(state==='bloom')turnGem();
+ else if(state==='duo')kiss();
+  else if(state==='bloom')turnGem();
   else if(state==='sky')finale();
 });
 let bad=0,good=0;
@@ -1005,12 +1027,16 @@ function frame(ms){
  else{good++;bad=max(0,bad-1)}
  if(bad>19){limit=max(2100,floor(limit*.84));bad=0}
  if(good>178&&limit<count){limit=min(count,limit+250);good=0}
- if(firstTrip&&clock>=firstTrip)mode('album');
+ if(firstTrip&&clock>=firstTrip){
+   if(state==='heart'&&!reduce&&(duoArt||duoLoading))mode('duo',true);
+   else mode('album');
+ }
  finger.force=mix(finger.force,finger.goal,1-Math.exp(-dt*9));
  const t=reduce?1.5:clock;
  ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
  glitter(t,dt);ticker(t,dt);ring(dt,t);fireworks(dt);
   if(state==='bloom')garden(t,dt);
+  if(state==='duo')drawDuo(t);
   if(state==='sky')ocean(t);
   trails(dt);
  ctx.globalAlpha=1;
@@ -1422,10 +1448,144 @@ function ocean(t){
 
 
 
+// A nine-cel sequence shared by the page and the private GIF renderer.
+// Coordinates are local to a 1000-unit square. There is no geometric tweening of faces.
+function paintMoon(g,atlas,at,x,y,D,show=1,still=false){
+ const tau=Math.PI*2,cos=Math.cos,sin=Math.sin,t=still?2.62:at%4.5,beat=t*tau/4.5;
+ const stops=[.65,1.05,1.5,1.75,2,2.38,3.02,3.4,4.5];
+ let index=stops.findIndex(v=>v>t);if(index<0)index=0;
+ g.save();g.translate(x,y);g.scale(D*.001,D*.001);g.globalCompositeOperation='source-over';g.globalAlpha=show;
+ const circle=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=fill;g.fill()};
+ const haze=(x,y,r,c)=>{const m=g.createRadialGradient(x,y,0,x,y,r);m.addColorStop(0,c+'9f');m.addColorStop(.4,c+'44');m.addColorStop(1,c+'00');circle(x,y,r,m)};
+ const star=(x,y,s,c)=>{
+  if(s<=0)return;g.beginPath();g.moveTo(x-s*.68,y);
+  for(let j=0;j<4;j++)g.quadraticCurveTo(x,y,x+s*.68*sin(tau*j/4),y-s*cos(tau*j/4));
+  g.fillStyle=c;g.fill();
+ };
+ const metal=g.createLinearGradient(-333,-219,268,310);
+ ['#ffe39e','#fdf1db','#ae5e38','#ffdb8c','#fffdf3','#d57855','#ffdba7'].forEach((h,i)=>metal.addColorStop(i/6,h));
+ function heart(X,Y,r,angle,pale){
+   g.save();g.translate(X,Y);g.rotate(angle);g.scale(r,r);
+   const grad=g.createLinearGradient(-.4,-1,.35,.8);
+   grad.addColorStop(0,pale?'#ffffde':'#ffdfcd');grad.addColorStop(.3,pale?'#ffc579':'#ff7390');
+   grad.addColorStop(.72,pale?'#e68337':'#e61b50');grad.addColorStop(1,pale?'#ffb375':'#9b0e35');
+   g.beginPath();g.moveTo(0,.94);g.bezierCurveTo(-.27,.68,-1.05,.16,-1,-.45);g.bezierCurveTo(-.95,-1.1,-.24,-1.03,0,-.59);g.bezierCurveTo(.31,-1.12,1,-1.04,1,-.36);g.bezierCurveTo(.99,.1,.39,.63,0,.94);
+   g.fillStyle=grad;g.fill();g.lineWidth=.047;g.strokeStyle='#ffe4c4';g.stroke();
+   g.fillStyle='#fff9ed';g.beginPath();g.ellipse(-.56,-.59,.19,.085,-.63,0,tau);g.fill();
+   g.restore()
+ }
+ const pulse=Math.max(0,sin((t-1.7)*Math.PI/1.55))*(t<3.25?1:0);
+ haze(0,-16,506,'#e06283');haze(0,0,443,'#ffd195');
+ const moon=g.createLinearGradient(0,-356,0,376);
+ ['#ffeecd','#ffcf9b','#fc947d','#e66676','#783456'].forEach((c,i)=>moon.addColorStop(i/4,c));
+ circle(0,0,367,metal);circle(0,0,363,'#522137');circle(0,0,356,moon);
+ for(let i=0;i<150;i++){
+  const ang=i*tau/150;
+  circle(360*cos(ang),360*sin(ang),i%5===0?2.9:1.5,metal)
+ }
+ for(let i=0;i<2;i++){
+   g.strokeStyle=metal;g.lineWidth=i?1.5:2;
+   g.beginPath();g.arc(0,0,379+i*8,(.135+i*.95)*Math.PI,(.85+i*.95)*Math.PI);g.stroke()
+ }
+ g.save();
+ g.beginPath();g.arc(0,0,353,0,tau);g.clip();
+ for(let j=0;j<37;j++){
+   const X=310*sin(j*7.34),Y=302*cos(j*13.5);
+   circle(X,Y,2+1.1*cos(beat+j),'#fff7c3');if(j%5===1)star(X,Y,14+5*cos(beat*2+j),'#fffce3')
+ }
+ const side=atlas.naturalWidth?atlas.naturalWidth/3:atlas.width/3;
+ g.drawImage(atlas,(index%3)*side+3,Math.floor(index/3)*side+1,side-6,side-9,-375,-298,750,745);
+ const shade=g.createLinearGradient(0,184,0,356);shade.addColorStop(0,'#13092300');shade.addColorStop(1,'#250827bd');
+ g.fillStyle=shade;g.fillRect(-356,184,712,172);g.restore();
+ for(const side of [-1,1]){
+   for(let j=0;j<5;j++){
+     const ang=(j*9+13)*Math.PI/180;
+     g.save();g.translate(side*379*sin(ang),379*cos(ang));g.rotate(side*(.97-ang));g.fillStyle=metal;g.beginPath();g.ellipse(0,0,6-j*.7,19-j,0,0,tau);g.fill();g.restore()
+   }
+   const loop=beat+.25+(side===1?0:Math.PI),X=377*cos(loop),Y=377*sin(loop);
+   haze(X,Y,49,'#fabe7a');star(X,Y,23,'#fff8c8')
+ }
+ for(let j=0;j<49;j++){
+   const a=j*2.398,r=392+28*cos(beat+j*3)+18*cos(j*13.21);
+   const X=r*cos(a),Y=r*sin(a);
+   if(j%4)circle(X,Y,2.2+1.15*sin(beat+j),'#ffdca7');
+   else star(X,Y,12+8*sin(j*8+beat*2),j%2?'#ffbbcb':'#fff2c9');
+ }
+ const mainR=41+4*sin(beat*2)+17*pulse;
+ haze(0,357,95,'#ff534f');circle(0,356,mainR*1.27,metal);circle(0,356,mainR*1.17,'#761633');heart(0,357,mainR*.94,0,false);
+ if(t>1.62&&t<3.88){
+   const p=(t-1.62)/2.26;
+   for(let j=0;j<13;j++){
+      const u=(p-(j%4)*.055)*1.24;
+      if(u<=0||u>=1)continue;
+      const dir=j%2===0?-1:1;
+      const X=dir*(249+(j%4)*43+u*85+sin(7*u+j)*18),Y=81-(j%3)*125-u*(196+83*sin(j*4.8));
+      const r=(15+16*((j*13)%7)/6)*Math.pow(sin(Math.PI*u),.48);
+      if(j%3===1)star(X,Y,r,'#fffad2');else{haze(X,Y,r*1.56,'#f09385');heart(X,Y,r,.28*dir+.18*sin(7*u),j%5===0)}
+   }
+   if(p>.01&&p<.95){
+    const k=Math.min(1,p*5)*Math.min(1,(.95-p)*4.3),Y=-229-192*(1-(1-p)**3);
+    haze(7,Y,99*k,'#ff6755');heart(7,Y,k*51*(1+.08*sin(19*p)),-.13,false);
+    star(41,Y-33,12*k,'#fffed4')
+   }
+ }
+ g.restore();
+}
+
+
+// Sprite data is encrypted separately from the photographs.
+const inlineCameo='';
+let duoArt=null,duoLoading=false,duoBirth=0,duoIntro=false,duoManual=false;
+const duoChoice=dock.querySelector('[data-mode=duo]');
+async function getDuo(){
+ if(!unlocked||duoLoading||duoArt)return;
+ duoLoading=true;
+ try{
+   let buf;
+   if(inlineCameo)buf=unpack(inlineCameo);
+   else{
+     const r=await fetch('./cameo.dat',{credentials:'omit',referrerPolicy:'no-referrer'});
+     if(!r.ok)throw Error('art not ready');
+     buf=new Uint8Array(await r.arrayBuffer())
+   }
+   const ass=await decrypt(buf,'sea/cameo/1');
+   const link=URL.createObjectURL(new Blob([ass],{type:'image/webp'})),im=new Image();
+   try{await new Promise((success,fail)=>{im.onload=success;im.onerror=fail;im.src=link})}
+   finally{URL.revokeObjectURL(link)}
+   if(!im.naturalWidth)throw Error('empty animation');
+   duoArt=im;
+   if(state==='duo'){duoBirth=clock;if(duoIntro)firstTrip=clock+4.75;tip();$('capture').hidden=false}
+ }catch{
+   if(state==='duo')tip('轻点重试',0)
+ }finally{duoLoading=false}
+}
+function openDuo(auto){
+ duoBirth=clock;duoIntro=auto;duoManual=false;
+ if(!duoArt){$('capture').hidden=true;tip('星光汇聚中…',0);getDuo()}
+ if(auto)firstTrip=clock+(duoArt?4.75:3.2);
+ else if(duoArt)tip('轻点再亲一下',3);
+}
+function kiss(){
+ if(!duoArt){getDuo();return}
+ firstTrip=0;duoManual=true;duoIntro=false;duoBirth=clock-.85;
+ if(!reduce)trace(cx,cy,27)
+}
+function drawDuo(t){
+ const age=clock-duoBirth,D=min(W*.975,H*(mobile?.465:.46));
+ const y=H*(mobile?.411:.375);
+ if(!duoArt){star(cx,y,sc*(16+4*sin(t*2)),3,1);return}
+ const q=reduce?1:clip(age/.51),fade=smooth(q),p=reduce?1:.74+.26*ease(q);
+ const freeze=reduce&&(!duoManual||age>=4.49);
+ const frameT=duoIntro?min(age,4.49):age;
+ paintMoon(ctx,duoArt,frameT,cx,y,D*p,fade,freeze)
+}
+
+
 window.addEventListener('resize',resize,{passive:true});
 window.addEventListener('pagehide',()=>{song.pause();down=null;finger.goal=0});
 window.addEventListener('pageshow',e=>{if(e.persisted){last=0;resize();if(musicEnabled)play()}});
 resize();decode();requestAnimationFrame(frame);
 })();
+
 </script>
 </body></html>
