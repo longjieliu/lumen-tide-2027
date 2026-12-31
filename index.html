@@ -32,7 +32,7 @@ html{background:#020a28}
 @media(prefers-reduced-motion:reduce){#arrival *{animation:none!important}}
 </style>
 </head>
-<body data-state="cover" data-release="moonlight7">
+<body data-state="cover" data-release="moonlight8">
 <div id="arrival" role="status" aria-label="正在拆封">
 <div class="orb"><svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="little" x1="0" x2="0.6" y1="0" y2="1"><stop stop-color="#ffc7a3"/><stop offset=".43" stop-color="#ff7392"/><stop offset="1" stop-color="#c71857"/></linearGradient></defs>
 <path d="M30 52C24 46 5 34 5 21 5 6 23 4 30 16 37 4 55 6 55 21 55 34 36 46 30 52Z" fill="url(#little)" stroke="#fff0c2" stroke-width="1.2"/>
@@ -192,6 +192,8 @@ body[data-ready=yes][data-state=cover] #envelope,body[data-ready=yes] #envelope.
 #viewer[data-photo=failed] .sparkle:before{animation:none}
 #viewer #dust:disabled{opacity:.35}
 
+
+#originalStatus{font-variant-numeric:tabular-nums}
 
 #capture{margin-left:auto;margin-right:11px}
 #dock button{min-width:min(21.7vw,110px);gap:clamp(5px,1.7vw,10px)}
@@ -419,7 +421,7 @@ function enhance(file,embedded,aad,apply){
         const deadline=new Promise((_,reject)=>{
           timeout=setTimeout(()=>{reject(Error('timeout'));if(ctl)ctl.abort()},20000);
         });
-        const download=fetch(file,{credentials:'omit',referrerPolicy:'no-referrer',
+        const download=fetch(file,{credentials:'omit',referrerPolicy:'no-referrer',priority:'low',
           signal:ctl?ctl.signal:undefined,cache:failures?'reload':'default'}).then(r=>{
           if(!r.ok)throw Error('unavailable');
           return r.arrayBuffer();
@@ -440,29 +442,72 @@ function enhance(file,embedded,aad,apply){
 // enter the full-screen viewer. Each position is bound to its own GCM label.
 const embeddedFrames=inline?inline.split('.'):[];
 let warming=0,queue=[];
+// Resume only within a single immutable, encrypted photo. A complete GCM
+// authentication and source-size check still precede every decoded image.
+function photoProgress(i){
+  const part=photos[i].partial;
+  if(view.hidden||viewerIndex!==i||!part||!part.used||!['wait','retry'].includes(view.dataset.photo))return;
+  const pct=Math.min(99,Math.floor(100*part.used/part.bytes.length));
+  hint.textContent='正在加载原图 '+pct+'%';
+}
+async function downloadPhoto(i,file,refresh){
+  const pic=photos[i],total=user.info[i][0]+28;
+  const part=pic.partial||(pic.partial={bytes:new Uint8Array(total),used:0});
+  const start=part.used,ctl=typeof AbortController==='function'?new AbortController():null;
+  let alarm,stop,closed=false;
+  const timeout=new Promise((_,reject)=>{stop=()=>{closed=true;reject(Error('timeout'));if(ctl)ctl.abort()}});
+  function watch(){
+    clearTimeout(alarm);alarm=setTimeout(stop,8500);
+  }
+  function append(buf){
+    if(closed)throw Error('obsolete');
+    if(part.used+buf.length>total){pic.partial=null;throw Error('excess bytes')}
+    part.bytes.set(buf,part.used);part.used+=buf.length;
+    photoProgress(i);watch();
+  }
+  async function receive(){
+    watch();
+    const res=await fetch(file,{
+      credentials:'omit',referrerPolicy:'no-referrer',cache:start?'no-store':refresh?'reload':'default',
+      signal:ctl?ctl.signal:undefined,priority:(!view.hidden&&i===viewerIndex)?'high':'auto',
+      headers:start?{Range:'bytes='+start+'-'}:{}
+    });
+    if(closed)throw Error('obsolete');
+    if(!res.ok){if(res.status===416)pic.partial=null;throw Error('missing')}
+    if(res.status===206){
+      const range=(res.headers.get('Content-Range')||'').trim();
+      if(range!=='bytes '+start+'-'+(total-1)+'/'+total){pic.partial=null;throw Error('bad range')}
+    }else if(res.status===200)part.used=0;
+    else throw Error('bad response');
+    if(res.body&&typeof res.body.getReader==='function'){
+      const reader=res.body.getReader();
+      try{
+        while(part.used<total){
+          const {value,done}=await reader.read();
+          if(done)break;
+          if(value&&value.length)append(value);
+        }
+      }finally{reader.releaseLock()}
+    }else append(new Uint8Array(await res.arrayBuffer()));
+    if(closed)throw Error('obsolete');
+    if(part.used!==total)throw Error('incomplete');
+    pic.partial=null;
+    return part.bytes;
+  }
+  const cap=setTimeout(stop,32000);
+  try{return await Promise.race([receive(),timeout])}
+  finally{closed=true;clearTimeout(cap);clearTimeout(alarm)}
+}
 async function fetchOriginal(i,refresh){
   const number=String(i+1).padStart(2,'0'),pic=photos[i];
-  let packet,timeout;
-  if(embeddedFrames.length)packet=unpack(embeddedFrames[i]);
-  else{
-    const ctl=typeof AbortController==='function'?new AbortController():null;
-    const deadline=new Promise((_,reject)=>{
-      timeout=setTimeout(()=>{reject(Error('timeout'));if(ctl)ctl.abort()},13000);
-    });
-    try{
-      const download=fetch('./f'+number+'.bin',{
-        credentials:'omit',referrerPolicy:'no-referrer',cache:refresh?'reload':'default',
-        signal:ctl?ctl.signal:undefined,priority:'high'
-      }).then(r=>{if(!r.ok)throw Error('missing');return r.arrayBuffer()});
-      packet=new Uint8Array(await Promise.race([deadline,download]));
-    }finally{clearTimeout(timeout)}
-  }
+  const packet=embeddedFrames.length?unpack(embeddedFrames[i]):await downloadPhoto(i,'./f'+number+'.bin',refresh);
   const bytes=await decrypt(packet,'sea/original/v1/'+number);
   if(bytes.length!==user.info[i][0]||bytes[0]!==255||bytes[1]!==216)throw Error('bad image');
   const link=imageSource(bytes,'jpeg');
   pic.link=link;pic.failed=false;pic.retryAt=0;
   return link;
 }
+
 function original(i){
   const pic=photos[i];
   if(pic.link)return Promise.resolve(pic.link);
@@ -474,7 +519,8 @@ function original(i){
   return job;
 }
 function prefetch(){
-  while(warming<2&&queue.length){
+  if(!view.hidden&&view.dataset.photo!=='ready')return;
+  while(warming<(view.hidden?2:1)&&queue.length){
     const i=queue.shift(),pic=photos[i];
     if(!pic||pic.link||pic.wait||pic.retryAt>Date.now())continue;
     warming++;
@@ -1090,10 +1136,12 @@ function openPhoto(i){
  full.style.setProperty('--display-width',src.w+'px');
  full.style.setProperty('--aspect',String(src.w/src.h));
  full.alt='合照与日常 · '+(index+1);
- photoStage('wait');
+ photoStage('wait');photoProgress(index);
  const active=()=>!view.hidden&&version===pictureVersion;
  async function display(){
-   for(let attempt=0;attempt<2&&active();attempt++){
+   let limit=2;
+   for(let attempt=0;attempt<limit&&active();attempt++){
+     const before=src.partial?src.partial.used:0;
      try{
        const link=await original(index);
        if(!active())return;
@@ -1112,8 +1160,10 @@ function openPhoto(i){
        return;
      }catch{
        if(!active())return;
-       if(attempt||navigator.onLine===false){photoStage('failed');return}
-       photoStage('retry');
+       const after=src.partial?src.partial.used:0;
+       if(attempt===1&&limit<3&&after>before&&navigator.onLine!==false)limit=3;
+       if(attempt+1>=limit||navigator.onLine===false){photoStage('failed');return}
+       photoStage('retry');photoProgress(index);
        await new Promise(r=>setTimeout(r,480));
      }
    }
@@ -1123,7 +1173,7 @@ function openPhoto(i){
 again.onclick=()=>openPhoto(viewerIndex);
 function closePhoto(){
  pictureVersion++;
- view.hidden=true;sky.inert=false;showDots=false;touch=null;lastTurn=clock;
+ view.hidden=true;prefetch();sky.inert=false;showDots=false;touch=null;lastTurn=clock;
  particles=[];fx.width=fx.height=1;full.onload=full.onerror=null;full.removeAttribute('src');
  if(prevFocus&&prevFocus!==document.body)prevFocus.focus({preventScroll:true});
 }
