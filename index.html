@@ -6,10 +6,15 @@
 <meta name="theme-color" content="#030c25">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="星光与你，岁岁年年。">
+<meta name="description" content="轻轻一点，拆开你的 2027。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' data:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>星海 · 2027</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff90b7' d='M20 38Q-9 16 6 6Q14 1 20 10Q26 1 34 6Q49 16 20 38'/%3E%3C/svg%3E">
+<title>🎁 你有一份新年惊喜</title>
+<meta property="og:title" content="🎁 你有一份新年惊喜">
+<meta property="og:type" content="website">
+<meta property="og:description" content="轻轻一点，拆开你的 2027。">
+<meta property="og:image" content="https://longjieliu.github.io/lumen-tide-2027/gift.jpg">
+<link rel="apple-touch-icon" href="./gift.jpg">
+<link rel="icon" href="./gift.jpg" type="image/jpeg">
 <style>:root{
  --pearl:#fff4e0;--glint:#ffdbaf;--line:rgba(237,224,255,.32);
  --foot:max(5.1vh,calc(14px + env(safe-area-inset-bottom,0px)));
@@ -118,9 +123,29 @@ footer,#tools{position:absolute;z-index:4;bottom:var(--foot);left:50%;transform:
  #dust{height:40px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.share-art{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+#envelope{display:none;position:absolute;pointer-events:none;top:38.5%;left:50%;transform:translate(-50%,-50%);width:min(23vw,13vh);z-index:1;isolation:isolate}
+body[data-ready=yes][data-state=cover] #envelope,body[data-ready=yes] #envelope.opening{display:block}
+#envelope .flying{animation:float 3.3s ease-in-out infinite}
+#envelope svg{width:100%;display:block;overflow:visible;height:auto;stroke:none;filter:drop-shadow(0 6px 9px #4e00239e) drop-shadow(0 0 11px #ff7b768a)}
+#envelope .letter-flap{transform-origin:120px 35px}
+#envelope .letter-seal{transform-origin:120px 106px}
+#envelope.opening{animation:unwrap .86s .01s ease-out both}
+#envelope.opening .letter-flap{animation:lift .43s .04s ease-in both}
+#envelope.opening .letter-note{animation:slide .45s .23s ease-out both}
+#envelope.opening .letter-seal{animation:seal .32s ease-out both}
+@keyframes float{0%,100%{transform:translateY(-2%) rotate(-6deg)}50%{transform:translateY(4%) rotate(1deg)}}
+@keyframes lift{to{transform:scaleY(-1);opacity:.58}}
+@keyframes seal{to{transform:scale(1.66);opacity:0}}
+@keyframes slide{to{transform:translateY(-36%);opacity:.94}}
+@keyframes unwrap{0%{opacity:1}38%{transform:translate(-50%,-49%) scale(1.12);opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1.68)}}
+@media(max-aspect-ratio:6/7){#envelope{top:41%;width:min(24vw,12vh)}}
+@media(prefers-reduced-motion:reduce){#envelope.opening{opacity:0}}
 </style>
 </head>
 <body data-state="cover">
+<img class="share-art" src="./gift.jpg" width="540" height="540" alt="" aria-hidden="true">
 <svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="spark" viewBox="0 0 24 24"><path d="M11 2C10 9 9 11 2 12c7 1 8 3 9 10 1-7 3-9 9-10-6-1-8-3-9-10Z"/><path d="M20 2v5m-2.5-2.5h5M4 17v4m-2-2h4"/></symbol>
   <symbol id="orbit" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11.5"/><path d="M6.4 18C1 22 .1 25 1.7 26.2s8.1.5 19-4.6c10.4-4.9 15.6-10.5 13.4-12s-4.5-.6-6.9.2M14 12.2v5.7m-2.85-2.85h5.7"/><circle cx="28.1" cy="4.7" r="1" fill="currentColor"/></symbol>
@@ -139,6 +164,30 @@ footer,#tools{position:absolute;z-index:4;bottom:var(--foot);left:50%;transform:
   </picture>
   <div class="veil"></div>
   <canvas id="world" aria-hidden="true"></canvas>
+  <div id="envelope" aria-hidden="true"><div class="flying"><svg viewBox="0 0 240 206" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="coral" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#ffac9c"/><stop offset=".45" stop-color="#ff675f"/><stop offset="1" stop-color="#d72247"/></linearGradient>
+ <linearGradient id="front" x1=".1" x2=".8" y1="0" y2=".9"><stop stop-color="#ff8665"/><stop offset=".66" stop-color="#f84245"/><stop offset="1" stop-color="#cc1539"/></linearGradient>
+ <linearGradient id="gold" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ffeb9e"/><stop offset=".4" stop-color="#fff7d8"/><stop offset=".68" stop-color="#f9bc68"/><stop offset=".9" stop-color="#ffd791"/><stop offset="1" stop-color="#ffefc8"/></linearGradient>
+ <radialGradient id="wax"><stop stop-color="#fa4c56"/><stop offset=".79" stop-color="#cd1c36"/><stop offset="1" stop-color="#8f142d"/></radialGradient>
+</defs>
+<rect x="13" y="33" width="214" height="143" rx="15" fill="#98163b" stroke="url(#gold)" stroke-width="3"/>
+<g class="letter-note"><rect x="24" y="41" width="192" height="125" rx="10" fill="#fff5d9"/><path d="M120 96C62 56 106 37 120 58 134 37 178 56 120 96" fill="#f5495e"/></g>
+<path d="M14 42Q16 34 24 34L120 117 216 34Q226 34 226 45V159Q226 175 211 175H29Q14 175 14 159Z" fill="url(#front)"/>
+<path d="M16 166 89 98Q120 73 151 98L224 166Q220 175 210 175H30Q20 175 16 166Z" fill="url(#coral)" stroke="#ffb184" stroke-width="1.7"/>
+<g class="letter-flap">
+ <path d="M14 47Q14 34 26 34H214Q226 34 226 47V53L138 124Q120 136 102 124L14 53Z" fill="#971535" opacity=".55"/>
+ <path d="M14 48Q14 34 27 34H213Q226 34 226 48L137 114Q120 127 103 114Z" fill="url(#coral)" stroke="url(#gold)" stroke-linejoin="round" stroke-width="3"/>
+ <path d="M24 47 104 105Q120 119 136 105L216 47" fill="none" stroke="#fff2b9" stroke-opacity=".76" stroke-width="1.35"/>
+</g>
+<rect x="13" y="33" width="214" height="143" rx="15" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+<g class="letter-seal">
+ <circle cx="120" cy="111" r="30" fill="#8a1735" opacity=".65"/><circle cx="120" cy="106" r="30" fill="url(#gold)"/>
+ <circle cx="120" cy="106" r="25" fill="url(#wax)"/><circle cx="120" cy="106" r="21.5" fill="none" stroke="#ffb978"/>
+ <path d="M120 119C86 95 112 87 120 99 128 87 154 95 120 119" fill="url(#gold)"/>
+</g>
+<g fill="#fff5d7"><path d="M53 116Q54 128 63 129Q54 131 53 142Q51 131 43 129Q51 127 53 116M182 121Q183 133 192 134Q183 136 182 147Q180 136 172 134Q180 132 182 121M177 48Q178 56 185 57Q178 58 177 67Q175 58 169 57Q175 55 177 48"/><circle r="2.3" cx="198" cy="118"/><circle r="2" cx="68" cy="140"/></g>
+</svg></div></div>
   <div id="carousel" aria-label="照片星环" hidden></div>
   <header>
     <button id="home" aria-label="回到封面" title="回到封面">
@@ -152,7 +201,7 @@ footer,#tools{position:absolute;z-index:4;bottom:var(--foot);left:50%;transform:
   <div id="title"><h1>元旦快乐</h1></div>
   <div id="status" role="status"></div>
   <footer>
-    <button id="enter" class="glass"><svg><use href="#spark"/></svg><span>点亮星河</span></button>
+    <button id="enter" class="glass"><svg><use href="#spark"/></svg><span>拆开惊喜</span></button>
     <nav id="dock" class="glass" aria-label="玩法" hidden>
       <button data-mode="heart"><svg><use href="#pulse"/></svg>心动</button>
       <button data-mode="album"><svg><use href="#pic"/></svg>相册</button>
@@ -200,7 +249,7 @@ function tip(s='',seconds=3){
   if(seconds)timer=setTimeout(()=>el.classList.remove('on'),seconds*1000);
 }
 async function decode(){
-  let key=off || location.hash.slice(1).trim();
+  let key=off || location.hash.slice(1).trim().split(/[?&#]/,1)[0];
   if(!/^[a-f0-9]{64}$/i.test(key))return generic();
   try{
     if(!window.crypto || !crypto.subtle)throw Error('insecure');
@@ -647,7 +696,7 @@ function ring(dt,t){
 function mode(s,initial=false){
  firstTrip=0;down=null;finger.goal=0;
  if(!unlocked&&s==='album')return;
- state=s;root.dataset.state=s;
+ state=s;root.dataset.state=s;if(s==='cover')$('envelope').classList.remove('opening');
  enter.hidden=s!=='cover';dock.hidden=s==='cover';album.hidden=s!=='album';
  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s)));
  plan.length=0;tip();vel=0;roll=0;spin=0;tilt=0;
@@ -671,7 +720,13 @@ function mode(s,initial=false){
 function begin(){
  if(state!=='cover')return;
  if(!explicit)play();
- if(unlocked)mode('heart',true);
+ if(unlocked){
+    mode('heart',true);
+    const icon=$('envelope');icon.classList.add('opening');
+    clearTimeout(icon._end);
+    icon._end=setTimeout(()=>icon.classList.remove('opening'),880);
+    if(!reduce){trace(cx,cy,39);burst(cx,cy,sz*.53,'ring',0,true)}
+ }
  else mode('sky');
 }
 enter.onclick=begin;
